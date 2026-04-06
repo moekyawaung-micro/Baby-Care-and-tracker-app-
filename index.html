@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thai Hospital Finder - ထိုင်းဆေးရုံရှာဖွေခြင်း</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #E8164F;
+            --secondary: #C41244;
+            --accent: #FFC72C;
+            --light-primary: #FF5B7F;
+            --dark: #1a1a2e;
+            --light: #f5f5f5;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #3B82F6;
+            --white: #fff;
+        }
+
+        body {
+            font-family: 'Padauk', 'Myanmar3', 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #FFE5EC 0%, #FFD4E5 50%, #FFBFD8 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ============== HEADER ============== */
+        .header {
+            background: linear-gradient(135deg, #E8164F 0%, #C41244 50%, #A01240 100%);
+            border-radius: 20px;
+            padding: 40px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 50px rgba(232, 22, 79, 0.4);
+            animation: slideInDown 0.6s ease-out;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.2), transparent);
+            pointer-events: none;
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header p {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .thai-flag {
+            display: inline-block;
+            font-size: 32px;
+            margin-right: 10px;
+        }
+
+        .lang-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .lang-btn {
+            padding: 10px 16px;
+            border: 2px solid white;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .lang-btn.active {
+            background: white;
+            color: #E8164F;
+            border-color: #E8164F;
+        }
+
+        .lang-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* ============== SEARCH SECTION ============== */
+        .search-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .search-input-group {
+            position: relative;
+        }
+
+        .search-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .search-input,
+        .search-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #FFE5EC;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Padauk', 'Myanmar3', 'Segoe UI', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus,
+        .search-select:focus {
+            outline: none;
+            border-color: #E8164F;
+            box-shadow: 0 0 0 3px rgba(232, 22, 79, 0.1);
+        }
+
+        .search-btn-group {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Padauk', 'Myanmar3', 'Segoe UI', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #E8164F 0%, #C41244 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(232, 22, 79, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(232, 22, 79, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #E8164F;
+        }
+
+        .btn-secondary:hover {
+            background: #E8164F;
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+            color: white;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 11px;
+        }
+
+        /* ============== NAV TABS ============== */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-tab {
+            padding: 12px 20px;
+            background: #f0f0f0;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13px;
+            transition: all 0.3s;
+            font-family: 'Padauk', 'Myanmar3', 'Segoe UI', sans-serif;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            transform: translateY(-2px);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #E8164F 0%, #C41244 100%);
+            color: white;
+            border-color: #FFC72C;
+            box-shadow: 0 5px 15px rgba(232, 22, 79, 0.3);
+        }
+
+        /* ============== TAB CONTENT ============== */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ============== CARDS ============== */
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            animation: slideInUp 0.5s ease-out;
+            transition: all 0.3s;
+            border-left: 4px solid #E8164F;
+        }
+
+        .card:hover {
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+            transform: translateY(-5px);
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #E8164F;
+        }
+
+        .card-icon {
+            font-size: 32px;
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1a1a2e;
+        }
+
+        /* ============== HOSPITAL CARD ============== */
+        .hospital-card {
+            background: linear-gradient(135deg, #FFE5EC 0%, #FFF0F5 100%);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 4px solid #E8164F;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hospital-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -50px;
+            width: 100px;
+            height: 100px;
+            background: rgba(232, 22, 79, 0.1);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hospital-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 15px 40px rgba(232, 22, 79, 0.2);
+        }
+
+        .hospital-card.active {
+            background: linear-gradient(135deg, #E8164F 0%, #C41244 100%);
+            color: white;
+            border-left-color: white;
+        }
+
+        .hospital-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hospital-name {
+            font-size: 18px;
+            font-weight: 800;
+            color: #E8164F;
+            margin-bottom: 5px;
+        }
+
+        .hospital-card.active .hospital-name {
+            color: white;
+        }
+
+        .hospital-type {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+            background: rgba(232, 22, 79, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .hospital-card.active .hospital-type {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .hospital-rating {
+            font-size: 14px;
+            color: #FFC72C;
+            font-weight: 700;
+        }
+
+        .hospital-info {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hospital-card.active .hospital-info {
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .hospital-info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .hospital-info-icon {
+            min-width: 20px;
+            font-size: 16px;
+        }
+
+        .hospital-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hospital-btn {
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .hospital-btn-primary {
+            background: #E8164F;
+            color: white;
+        }
+
+        .hospital-btn-primary:hover {
+            background: #C41244;
+        }
+
+        .hospital-btn-secondary {
+            background: white;
+            color: #E8164F;
+            border: 2px solid #E8164F;
+        }
+
+        .hospital-btn-secondary:hover {
+            background: #FFF0F5;
+        }
+
+        .hospital-card.active .hospital-btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-color: white;
+        }
+
+        /* ============== DOCTOR CARD ============== */
+        .doctor-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #E8164F;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .doctor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .doctor-header {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .doctor-avatar {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #E8164F 0%, #C41244 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .doctor-info {
+            flex: 1;
+        }
+
+        .doctor-name {
+            font-size: 16px;
+            font-weight: 800;
+            color: #1a1a2e;
+            margin-bottom: 5px;
+        }
+
+        .doctor-specialty {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .doctor-rating {
+            font-size: 13px;
+            color: #FFC72C;
+            font-weight: 700;
+        }
+
+        .doctor-availability {
+            background: #E8F5E9;
+            border-left: 3px solid #10B981;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #1B5E20;
+            margin-top: 10px;
+        }
+
+        /* ============== INFO BOX ============== */
+        .info-box {
+            background: #FFF3E0;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #F59E0B;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            font-size: 12px;
+            color: #E65100;
+            line-height: 1.6;
+        }
+
+        .info-box-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .danger-box {
+            background: #FFEBEE;
+            border-left-color: #EF4444;
+            color: #C62828;
+        }
+
+        .success-box {
+            background: #E8F5E9;
+            border-left-color: #10B981;
+            color: #1B5E20;
+        }
+
+        .info-box-header {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        /* ============== APPOINTMENT FORM ============== */
+        .appointment-form {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #FFE5EC;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Padauk', 'Myanmar3', 'Segoe UI', sans-serif;
+            transition: all 0.3s;
+            resize: vertical;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #E8164F;
+            box-shadow: 0 0 0 3px rgba(232, 22, 79, 0.1);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* ============== BADGES ============== */
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .badge-primary {
+            background: linear-gradient(135deg, #E8164F 0%, #C41244 100%);
+            color: white;
+        }
+
+        .badge-success {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+        }
+
+        .badge-warning {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            color: white;
+        }
+
+        .badge-danger {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: white;
+        }
+
+        .badge-info {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+            color: white;
+        }
+
+        /* ============== MODAL ============== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 3000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideInUp 0.3s ease-out;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #E8164F;
+            padding-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1a1a2e;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #E8164F;
+        }
+
+        .modal-close:hover {
+            color: #C41244;
+        }
+
+        /* ============== ALERTS ============== */
+        .alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 2000;
+            animation: slideInRight 0.3s ease-out;
+            font-family: 'Padauk', 'Myanmar3', 'Segoe UI', sans-serif;
+            font-weight: 600;
+            max-width: 300px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .alert.success {
+            border-left: 4px solid #10B981;
+            color: #059669;
+        }
+
+        .alert.warning {
+            border-left: 4px solid #F59E0B;
+            color: #D97706;
+        }
+
+        .alert.danger {
+            border-left: 4px solid #EF4444;
+            color: #DC2626;
+        }
+
+        .alert.info {
+            border-left: 4px solid #3B82F6;
+            color: #2563EB;
+        }
+
+        /* ============== RESPONSIVE ============== */
+        @media (max-width: 1024px) {
+            .hospital-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 25px 20px;
+            }
+
+            .header h1 {
+                font-size: 36px;
+                flex-direction: column;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .nav-tab {
+                width: 100%;
+                text-align: center;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .search-section {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hospital-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .alert {
+                right: 10px;
+                left: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .hospital-card {
+                padding: 15px;
+            }
+
+            .modal-content {
+                padding: 20px;
+            }
+
+            .modal-title {
+                font-size: 20px;
+            }
+
+            .doctor-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .hospital-header {
+                flex-direction: column;
+            }
+
+            .hospital-rating {
+                margin-top: 10px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #E8164F;
+            border-radius: 10px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ============== GRID LAYOUT ============== */
+        .hospital-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #FFE5EC 0%, #FFF0F5 100%);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #E8164F;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 900;
+            color: #E8164F;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        /* ============== APPOINTMENT STATUS ============== */
+        .appointment-item {
+            background: linear-gradient(135deg, #E8F5E9 0%, #F0F9FF 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #10B981;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .appointment-details {
+            flex: 1;
+        }
+
+        .appointment-hospital {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 5px;
+        }
+
+        .appointment-doctor {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .appointment-time {
+            font-size: 12px;
+            color: #10B981;
+            font-weight: 700;
+        }
+
+        .appointment-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .appointment-status.confirmed {
+            background: #10B981;
+            color: white;
+        }
+
+        .appointment-status.pending {
+            background: #F59E0B;
+            color: white;
+        }
+
+        .appointment-status.cancelled {
+            background: #EF4444;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-content">
+            <h1>
+                <span class="thai-flag">🇹🇭</span>
+                Thai Hospital Finder
+            </h1>
+            <p id="headerSub">ထိုင်းဆေးရုံရှာဖွေခြင်း</p>
+            <p style="font-size: 13px; margin-top: 10px; opacity: 0.9;">🏥 <span id="subText">မြန်မာလူနာများအတွက် အခန်းဆိုင်းရန်</span></p>
+            <div class="lang-selector">
+                <button class="lang-btn active" onclick="setLanguage('my')" id="myBtn">MY</button>
+                <button class="lang-btn" onclick="setLanguage('en')" id="enBtn">EN</button>
+                <button class="lang-btn" onclick="setLanguage('th')" id="thBtn">TH</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- SEARCH SECTION -->
+        <div class="search-section">
+            <div class="search-input-group">
+                <label class="search-label" id="searchCityLabel">ဆေးရုံရှိတည်နေရာ</label>
+                <select class="search-select" id="citySelect" onchange="filterHospitals()">
+                    <option value="">အားလုံး (All)</option>
+                    <option value="bangkok">Bangkok - ဘန်ကောက်</option>
+                    <option value="phuket">Phuket - ပူတ်</option>
+                    <option value="chiang-mai">Chiang Mai - ချင်းမ</option>
+                    <option value="pattaya">Pattaya - ပတ္တယ</option>
+                    <option value="samui">Koh Samui - ကုသုံးမြို့</option>
+                </select>
+            </div>
+
+            <div class="search-input-group">
+                <label class="search-label" id="searchTypeLabel">ဆေးခန်းအမျိုးအစား</label>
+                <select class="search-select" id="typeSelect" onchange="filterHospitals()">
+                    <option value="">အားလုံး (All)</option>
+                    <option value="general">အထွေထွေဆေးရုံ</option>
+                    <option value="private">ပုဂ္ဂလిကဆေးရုံ</option>
+                    <option value="international">အ국際ဆေးရုံ</option>
+                    <option value="clinic">သုံးအခန်း / ဆေးခန်း</option>
+                </select>
+            </div>
+
+            <div class="search-input-group">
+                <label class="search-label" id="searchSpecialtyLabel">ကျွမ်းကျင်သည့်အရာ</label>
+                <select class="search-select" id="specialtySelect" onchange="filterHospitals()">
+                    <option value="">အားလုံး (All)</option>
+                    <option value="general">အထွေထွေ</option>
+                    <option value="dental">သူ့သွားစ</option>
+                    <option value="orthopedic">အရိုးစည်သူ</option>
+                    <option value="cardiology">နှလုံးစည်သူ</option>
+                    <option value="dermatology">အ皮肤စည်သူ</option>
+                    <option value="neurology">အ신经ာစည်သူ</option>
+                </select>
+            </div>
+
+            <div class="search-btn-group">
+                <button class="btn btn-primary" onclick="filterHospitals()">🔍 ရှာဖွေ</button>
+                <button class="btn btn-secondary" onclick="resetFilters()">↻ အစ</button>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">150+</div>
+                <div class="stat-label">ဆေးရုံများ</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">500+</div>
+                <div class="stat-label">ဆရာဝန်များ</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">အခန်းဆိုင်းခြင်း</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">1000+</div>
+                <div class="stat-label">မြန်မာလူနာ</div>
+            </div>
+        </div>
+
+        <!-- NAVIGATION TABS -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('hospitals')">🏥 <span id="hospitalsTab">ဆေးရုံများ</span></button>
+            <button class="nav-tab" onclick="switchTab('doctors')">👨‍⚕️ <span id="doctorsTab">ဆရာဝန်များ</span></button>
+            <button class="nav-tab" onclick="switchTab('appointment')">📅 <span id="appointmentTab">အခန်းဆိုင်းခြင်း</span></button>
+            <button class="nav-tab" onclick="switchTab('myappointments')">📋 <span id="myappointmentsTab">ကျွန်ုပ်၏အခန်းများ</span></button>
+            <button class="nav-tab" onclick="switchTab('info')">ℹ️ <span id="infoTab">အချက်အလက်</span></button>
+        </div>
+
+        <!-- HOSPITALS TAB -->
+        <div id="hospitals" class="tab-content active">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🏥</div>
+                    <div class="card-title" id="hospitalsTitle">ထိုင်းဆေးရုံများ</div>
+                </div>
+
+                <div id="hospitalsList"></div>
+            </div>
+        </div>
+
+        <!-- DOCTORS TAB -->
+        <div id="doctors" class="tab-content hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">👨‍⚕️</div>
+                    <div class="card-title" id="doctorsTitle">ထိုင်းဆရာဝန်များ</div>
+                </div>
+
+                <div id="doctorsList"></div>
+            </div>
+        </div>
+
+        <!-- APPOINTMENT TAB -->
+        <div id="appointment" class="tab-content hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📅</div>
+                    <div class="card-title" id="appointmentTitle">အခန်းဆိုင်းခြင်း</div>
+                </div>
+
+                <div class="info-box success-box">
+                    <div class="info-box-icon">ℹ️</div>
+                    <div>
+                        <div class="info-box-header">အခန်းဆိုင်းခြင်း</div>
+                        <div>အောက်ဖေါ်ပြထားသောပုံစံများကို ဖြည့်စွက်ပြီး အခန်းဆိုင်းပါ။ လျင်လျင်ချက်ချင်း အဖြေများ ရရှိပါလိမ့်မည်။</div>
+                    </div>
+                </div>
+
+                <div class="appointment-form">
+                    <form onsubmit="submitAppointment(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" id="patientNameLabel">လူနာအမည်</label>
+                                <input type="text" class="form-input" id="patientName" required placeholder="သင်၏အမည်">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" id="patientPhoneLabel">ဖုန်းနံပါတ်</label>
+                                <input type="tel" class="form-input" id="patientPhone" required placeholder="+66 98 123 4567">
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" id="hospitalLabel">ဆေးရုံရွေးချယ်ခြင်း</label>
+                                <select class="form-select" id="appointmentHospital" required onchange="loadDoctorsForHospital()">
+                                    <option value="">ဆေးရုံရွေးချယ်ပါ</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" id="doctorLabel">ဆရာဝန်ရွေးချယ်ခြင်း</label>
+                                <select class="form-select" id="appointmentDoctor" required>
+                                    <option value="">ဆရာဝန်ရွေးချယ်ပါ</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" id="dateLabel">အခန်းနေ့စွဲ</label>
+                                <input type="date" class="form-input" id="appointmentDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" id="timeLabel">အခန်းအချိန်</label>
+                                <input type="time" class="form-input" id="appointmentTime" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" id="specialtyLabel">အကူးအပါးချက်/အငြင်းအခုံ</label>
+                            <select class="form-select" id="appointmentSpecialty" required>
+                                <option value="">အကူးအပါးချက်ရွေးချယ်ပါ</option>
+                                <option value="general">အထွေထွေ</option>
+                                <option value="dental">သူ့သွားစ</option>
+                                <option value="orthopedic">အရိုးစည်သူ</option>
+                                <option value="cardiology">နှလုံးစည်သူ</option>
+                                <option value="dermatology">အုံးစည်သူ</option>
+                                <option value="neurology">အ신경ာစည်သူ</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" id="notesLabel">မှတ်ချက်များ</label>
+                            <textarea class="form-textarea" id="appointmentNotes" rows="4" placeholder="အယ်လာဂျီ, ဆေးများ, သို့မဟုတ် အခြားအချက်အလက်များ..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                <input type="checkbox" id="agreeTerms" required>
+                                <span style="font-size: 12px; color: #666;">
+                                    <span id="termsLabel">ကျွန်ုပ်သည် အခန်းဆိုင်းခြင်းစည်းမျဉ်းများကို သဘောတူပါသည်</span>
+                                </span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block" style="padding: 15px; font-size: 14px;">
+                            📅 <span id="submitBtn">အခန်းဆိုင်းမည်</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- MY APPOINTMENTS TAB -->
+        <div id="myappointments" class="tab-content hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📋</div>
+                    <div class="card-title" id="myappointmentsTitle">ကျွန်ုပ်၏အခန်းများ</div>
+                </div>
+
+                <div id="appointmentsList"></div>
+            </div>
+        </div>
+
+        <!-- INFO TAB -->
+        <div id="info" class="tab-content hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">ℹ️</div>
+                    <div class="card-title" id="infoTitle">ထိုင်းသွားချောင်းအချက်အလက်</div>
+                </div>
+
+                <h3 style="font-size: 18px; font-weight: 800; color: #1a1a2e; margin: 20px 0 15px 0;">📍 ထိုင်းရှိအဓိကမြို့များ</h3>
+
+                <div class="info-box">
+                    <div class="info-box-icon">📌</div>
+                    <div>
+                        <div class="info-box-header">🇹🇭 Bangkok - ဘန်ကောက်</div>
+                        <div>
+                            • ထိုင်းမြို့တော်၊ အကြီးမားဆုံးမြို့<br>
+                            • ဆေးရုံ/ဆရာဝန်အများဆုံး<br>
+                            • အုံးမုံခြင်း လုံလောက်ခြင်း<br>
+                            • ဘាသာစကားအခုံခွင့်မြဲ
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-box-icon">📌</div>
+                    <div>
+                        <div class="info-box-header">🇹🇭 Phuket - ပူတ်</div>
+                        <div>
+                            • စိတ်ဝင်စားဆုံးလည်ပတ်သည့်မြို့<br>
+                            • ခြည်းချမ်းခြင်းအတွက် နည်းလမ်းများ<br>
+                            • အုံးမုံခြင်း လုံလောက်ခြင်း<br>
+                            • ဘိုးအီုအားမြဲ
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-box-icon">📌</div>
+                    <div>
+                        <div class="info-box-header">🇹🇭 Chiang Mai - ချင်းမ</div>
+                        <div>
+                            • သြဇာတည်တိုင်ရာ<br>
+                            • ယဉ်ကျေးမှုသုံးစွမ်းလုံလောက်ခြင်း<br>
+                            • အုံးမုံခြင်း အများမများ<br>
+                            • ငွေတန်းအနည်းငယ်မည်
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="font-size: 18px; font-weight: 800; color: #1a1a2e; margin: 30px 0 15px 0;">💡 အပ်စည်းမျဉ်းများ</h3>
+
+                <div class="info-box success-box">
+                    <div class="info-box-icon">✓</div>
+                    <div>
+                        <div class="info-box-header">အခန်းဆိုင်းခြင်းအလုံးအစုံ</div>
+                        <div>
+                            • အခန်းဆိုင်းခြင်း ၁-၂ ရက်အလိုတွင် အဖြေများ ရရှိပါလိမ့်မည်<br>
+                            • အွန်လိုင်း / ဖုန်းဖြင့် အခန်းဆိုင်းခြင်း ပြုလုပ်နိုင်ပါသည်<br>
+                            • အခန်းအရိုးအများဆုံး ၃० မိနစ် အလိုတွင်<br>
+                            • ကျေးဇူးတင်ခြင်း အစီစဥ်လည်း ပြုလုပ်နိုင်ပါသည်
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-box-icon">⚠️</div>
+                    <div>
+                        <div class="info-box-header">အကျိုးအကြေးသည့်အချက်များ</div>
+                        <div>
+                            • အွန်လိုင်း အခန်းဆိုင်းခြင်း အကြုံးအမုံ<br>
+                            • ဆေးရုံ ရွှေလူးအခုံစီစဥ်ခြင်း<br>
+                            • ဗီသံုးစွဲခြင်း အစီစဥ်လည်း ပြုလုပ်နိုင်ပါသည်<br>
+                            • အဆင်ပြေစွာ အစီစဥ်ပြုလုပ်နိုင်ပါသည်
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="font-size: 18px; font-weight: 800; color: #1a1a2e; margin: 30px 0 15px 0;">📞 အရေးပေလ်အဆက်အသွယ်</h3>
+
+                <div class="hospital-card">
+                    <div class="hospital-info">
+                        <div class="hospital-info-item">
+                            <div class="hospital-info-icon">🚑</div>
+                            <div>
+                                <strong>အရေးပေလ်ခေါ်ယူခြင်း</strong><br>
+                                191 (ထိုင်း အသက်ကယ်ကူမှု)
+                            </div>
+                        </div>
+                        <div class="hospital-info-item">
+                            <div class="hospital-info-icon">🏥</div>
+                            <div>
+                                <strong>ဆေးရုံအချက်အလက်</strong><br>
+                                1669 (အွန်လိုင်း အခန်းဆိုင်းခြင်း)
+                            </div>
+                        </div>
+                        <div class="hospital-info-item">
+                            <div class="hospital-info-icon">🌐</div>
+                            <div>
+                                <strong>အွန်လိုင်းဝက်ဘ်ဆိုက်</strong><br>
+                                www.hospital-appointment.co.th
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; color: #999; padding: 30px; margin-top: 30px; font-size: 12px;">
+            <p>🏥 Thai Hospital Finder | 2024 Medical Appointment System</p>
+            <p id="disclaimerText">ℹ️ ဤအခန်းဆိုင်းခြင်းအပ်လီကေးရှင်းသည် မြန်မာလူနာများအတွက် ထိုင်းဆေးရုံများဖြင့် အဆင်ပြေစွာ အခန်းဆိုင်းနိုင်ရန် ပြုလုပ်ခြင်းခြင်းဖြစ်သည်။</p>
+        </div>
+    </div>
+
+    <script>
+        // ============== TRANSLATIONS ==============
+        const translations = {
+            my: {
+                headerSub: 'ထိုင်းဆေးရုံရှာဖွေခြင်း',
+                subText: 'မြန်မာလူနာများအတွက် အခန်းဆိုင်းရန်',
+                disclaimerText: 'ဤအခန်းဆိုင်းခြင်းအပ်လီကေးရှင်းသည် မြန်မာလူနာများအတွက် ထိုင်းဆေးရုံများဖြင့် အဆင်ပြေစွာ အခန်းဆိုင်းနိုင်ရန် ပြုလုပ်ခြင်းခြင်းဖြစ်သည်။'
+            },
+            en: {
+                headerSub: 'Thai Hospital Finder',
+                subText: 'Appointment Booking for Myanmar Patients',
+                disclaimerText: 'This appointment booking app is designed to help Myanmar patients conveniently book appointments with Thai hospitals.'
+            },
+            th: {
+                headerSub: 'ค้นหาโรงพยาบาลไทย',
+                subText: 'จองตรวจรักษากับโรงพยาบาลสำหรับผู้ป่วยพม่า',
+                disclaimerText: 'แอปพลิเคชันจองนัดนี้ออกแบบมาเพื่อช่วยผู้ป่วยพม่าจองนัดกับโรงพยาบาลไทย'
+            }
+        };
+
+        // ============== HOSPITAL DATABASE ==============
+        const hospitalDatabase = [
+            {
+                id: 1,
+                name: 'Bumrungrad International Hospital',
+                city: 'bangkok',
+                type: 'international',
+                rating: 4.8,
+                phone: '+66 2 066 8888',
+                website: 'www.bumrungrad.com',
+                address: '33 Sukhumvit Rd. (Soi 3), Bangkok',
+                services: ['general', 'dental', 'cardiology', 'orthopedic'],
+                image: '🏥',
+                doctors: ['Dr. Somchai', 'Dr. Niran', 'Dr. Pattaya'],
+                specialties: ['general', 'cardiology', 'orthopedic'],
+                availability: '24/7',
+                languageSupport: ['English', 'Thai', 'Burmese', 'Chinese'],
+                description: 'ထိုင်းရှိ အကြီးမားဆုံး အနုပညာရှင်တွေမြူးအထွေထွေ ဆေးရုံ'
+            },
+            {
+                id: 2,
+                name: 'Samitivej Hospital',
+                city: 'bangkok',
+                type: 'international',
+                rating: 4.7,
+                phone: '+66 2 711 8000',
+                website: 'www.samitivej.co.th',
+                address: '133 Sukhumvit Rd. Soi 49, Bangkok',
+                services: ['general', 'dental', 'neurology'],
+                image: '🏥',
+                doctors: ['Dr. Ratchada', 'Dr. Ananya'],
+                specialties: ['general', 'neurology'],
+                availability: '24/7',
+                languageSupport: ['English', 'Thai', 'Burmese'],
+                description: 'အုံးမုံခြင်း လုံလောက်သော အထွေထွေဆေးရုံ'
+            },
+            {
+                id: 3,
+                name: 'Bangkok Hospital',
+                city: 'bangkok',
+                type: 'general',
+                rating: 4.6,
+                phone: '+66 2 310 3000',
+                website: 'www.bangkokhospital.com',
+                address: '2 Soi Soonvijai, New Petchburi Rd., Bangkok',
+                services: ['general', 'orthopedic', 'dermatology'],
+                image: '🏥',
+                doctors: ['Dr. Panit', 'Dr. Kanchai'],
+                specialties: ['general', 'orthopedic'],
+                availability: '6am - 10pm',
+                languageSupport: ['Thai', 'English'],
+                description: 'ဘန်ကောက်မြို့ ပြည်သူ့အဆေးခန်း'
+            },
+            {
+                id: 4,
+                name: 'Phuket International Hospital',
+                city: 'phuket',
+                type: 'international',
+                rating: 4.5,
+                phone: '+66 76 249 999',
+                website: 'www.phuketinternationalhospital.com',
+                address: 'Phuket, Thailand',
+                services: ['general', 'dental', 'dermatology'],
+                image: '🏖️',
+                doctors: ['Dr. Porn', 'Dr. Niran'],
+                specialties: ['general', 'dental'],
+                availability: '24/7',
+                languageSupport: ['English', 'Thai', 'Burmese'],
+                description: 'ပူတ်မြို့ရှိ အုံးမုံခြင်း ဆေးရုံ'
+            },
+            {
+                id: 5,
+                name: 'Chiang Mai Ram Hospital',
+                city: 'chiang-mai',
+                type: 'general',
+                rating: 4.4,
+                phone: '+66 53 224 000',
+                website: 'www.chiangmairam.com',
+                address: 'Chiang Mai, Thailand',
+                services: ['general', 'orthopedic', 'cardiology'],
+                image: '⛩️',
+                doctors: ['Dr. Somchai', 'Dr. Aree'],
+                specialties: ['general', 'cardiology'],
+                availability: '24/7',
+                languageSupport: ['Thai', 'English'],
+                description: 'ချင်းမမြို့ရှိ ယုံကြည်ရသော ဆေးရုံ'
+            },
+            {
+                id: 6,
+                name: 'Pattaya International Hospital',
+                city: 'pattaya',
+                type: 'international',
+                rating: 4.3,
+                phone: '+66 38 259 999',
+                website: 'www.pattayainternational.com',
+                address: 'Pattaya, Thailand',
+                services: ['general', 'dental', 'neurology'],
+                image: '🏥',
+                doctors: ['Dr. Vitaya', 'Dr. Somkiat'],
+                specialties: ['general', 'dental'],
+                availability: '24/7',
+                languageSupport: ['English', 'Thai', 'Burmese'],
+                description: 'ပတ္တယမြို့ရှိ ခြည်းချမ်းခြင်းအတွက် ဆေးရုံ'
+            },
+            {
+                id: 7,
+                name: 'Koh Samui Hospital',
+                city: 'samui',
+                type: 'clinic',
+                rating: 4.2,
+                phone: '+66 77 425 550',
+                website: 'www.kohsamuihospital.com',
+                address: 'Koh Samui, Thailand',
+                services: ['general', 'dental'],
+                image: '🏝️',
+                doctors: ['Dr. Niran'],
+                specialties: ['general'],
+                availability: '9am - 6pm',
+                languageSupport: ['Thai', 'English'],
+                description: 'ကုသုံးမြို့ရှိ သုံးအခန်း ဆေးခန်း'
+            }
+        ];
+
+        // ============== DOCTOR DATABASE ==============
+        const doctorDatabase = [
+            {
+                id: 101,
+                name: 'Dr. Somchai',
+                specialty: 'general',
+                rating: 4.9,
+                hospitalId: 1,
+                experience: '20 နှစ်',
+                avatar: '👨‍⚕️',
+                availability: 'Mon-Fri 9am-5pm',
+                languageSupport: ['Thai', 'English', 'Burmese']
+            },
+            {
+                id: 102,
+                name: 'Dr. Niran',
+                specialty: 'cardiology',
+                rating: 4.8,
+                hospitalId: 1,
+                experience: '15 နှစ်',
+                avatar: '👨‍⚕️',
+                availability: 'Mon-Sat 10am-6pm',
+                languageSupport: ['Thai', 'English']
+            },
+            {
+                id: 103,
+                name: 'Dr. Pattaya',
+                specialty: 'orthopedic',
+                rating: 4.7,
+                hospitalId: 1,
+                experience: '18 နှစ်',
+                avatar: '👨‍⚕️',
+                availability: 'Tue-Thu 2pm-8pm',
+                languageSupport: ['Thai', 'English', 'Burmese']
+            },
+            {
+                id: 104,
+                name: 'Dr. Ratchada',
+                specialty: 'general',
+                rating: 4.8,
+                hospitalId: 2,
+                experience: '17 နှစ်',
+                avatar: '👩‍⚕️',
+                availability: 'Mon-Fri 8am-4pm',
+                languageSupport: ['Thai', 'English', 'Burmese']
+            }
+        ];
+
+        // ============== STATE ==============
+        let state = {
+            currentLanguage: 'my',
+            currentTab: 'hospitals',
+            filteredHospitals: hospitalDatabase,
+            appointments: []
+        };
+
+        // ============== INITIALIZATION ==============
+        function init() {
+            setLanguage('my');
+            renderHospitals();
+            populateHospitalSelects();
+        }
+
+        // ============== LANGUAGE ==============
+        function setLanguage(lang) {
+            state.currentLanguage = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            if (lang === 'my') document.getElementById('myBtn').classList.add('active');
+            else if (lang === 'en') document.getElementById('enBtn').classList.add('active');
+            else document.getElementById('thBtn').classList.add('active');
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('headerSub').textContent = translations[state.currentLanguage].headerSub || translations['en'].headerSub;
+            document.getElementById('subText').textContent = translations[state.currentLanguage].subText || translations['en'].subText;
+            document.getElementById('disclaimerText').textContent = translations[state.currentLanguage].disclaimerText || translations['en'].disclaimerText;
+        }
+
+        // ============== TAB SWITCHING ==============
+        function switchTab(tab) {
+            state.currentTab = tab;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tab).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.nav-tab').classList.add('active');
+
+            if (tab === 'doctors') renderDoctors();
+            if (tab === 'myappointments') renderMyAppointments();
+        }
+
+        // ============== RENDER HOSPITALS ==============
+        function renderHospitals() {
+            let html = '';
+            state.filteredHospitals.forEach(hospital => {
+                html += `
+                    <div class="hospital-card" onclick="selectHospital(${hospital.id})">
+                        <div class="hospital-header">
+                            <div>
+                                <div class="hospital-name">${hospital.name}</div>
+                                <div class="hospital-type">${hospital.type}</div>
+                            </div>
+                            <div class="hospital-rating">⭐ ${hospital.rating}</div>
+                        </div>
+
+                        <div class="hospital-info">
+                            <div class="hospital-info-item">
+                                <div class="hospital-info-icon">📍</div>
+                                <div>${hospital.address}</div>
+                            </div>
+                            <div class="hospital-info-item">
+                                <div class="hospital-info-icon">📞</div>
+                                <div>${hospital.phone}</div>
+                            </div>
+                            <div class="hospital-info-item">
+                                <div class="hospital-info-icon">🌐</div>
+                                <div>${hospital.website}</div>
+                            </div>
+                            <div class="hospital-info-item">
+                                <div class="hospital-info-icon">🕐</div>
+                                <div>${hospital.availability}</div>
+                            </div>
+                            <div class="hospital-info-item">
+                                <div class="hospital-info-icon">🗣️</div>
+                                <div>${hospital.languageSupport.join(', ')}</div>
+                            </div>
+                            <div class="hospital-info-item">
+                                <div class="hospital-info-icon">ℹ️</div>
+                                <div>${hospital.description}</div>
+                            </div>
+                        </div>
+
+                        <div class="hospital-actions">
+                            <button class="hospital-btn hospital-btn-primary" onclick="callHospital('${hospital.phone}')">📞 ခေါ်မည်</button>
+                            <button class="hospital-btn hospital-btn-secondary" onclick="visitWebsite('${hospital.website}')">🌐 ဝက်ဘ်ဆိုက်</button>
+                            <button class="hospital-btn hospital-btn-primary" onclick="switchToAppointment(${hospital.id})">📅 အခန်း</button>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('hospitalsList').innerHTML = html || '<p style="text-align: center; color: #999;">ဆေးရုံများ မတွေ့ရှိသည်</p>';
+        }
+
+        // ============== RENDER DOCTORS ==============
+        function renderDoctors() {
+            let html = '';
+            doctorDatabase.forEach(doctor => {
+                const hospital = hospitalDatabase.find(h => h.id === doctor.hospitalId);
+                html += `
+                    <div class="doctor-card">
+                        <div class="doctor-header">
+                            <div class="doctor-avatar">${doctor.avatar}</div>
+                            <div class="doctor-info">
+                                <div class="doctor-name">${doctor.name}</div>
+                                <div class="doctor-specialty">${doctor.specialty} | ${hospital.name}</div>
+                                <div class="doctor-rating">⭐ ${doctor.rating} | အတွေ့အကြုံ: ${doctor.experience}</div>
+                                <div class="doctor-availability">🕐 ${doctor.availability}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('doctorsList').innerHTML = html;
+        }
+
+        // ============== FILTER HOSPITALS ==============
+        function filterHospitals() {
+            const city = document.getElementById('citySelect').value;
+            const type = document.getElementById('typeSelect').value;
+            const specialty = document.getElementById('specialtySelect').value;
+
+            state.filteredHospitals = hospitalDatabase.filter(h => {
+                return (!city || h.city === city) &&
+                       (!type || h.type === type) &&
+                       (!specialty || h.specialties.includes(specialty));
+            });
+
+            renderHospitals();
+            showAlert('✓ ရလဒ်များ ဆန်းသည်...', 'success');
+        }
+
+        function resetFilters() {
+            document.getElementById('citySelect').value = '';
+            document.getElementById('typeSelect').value = '';
+            document.getElementById('specialtySelect').value = '';
+            state.filteredHospitals = hospitalDatabase;
+            renderHospitals();
+            showAlert('↻ ဆန်းသည်', 'info');
+        }
+
+        // ============== APPOINTMENT FUNCTIONS ==============
+        function populateHospitalSelects() {
+            let options = '<option value="">ဆေးရုံရွေးချယ်ပါ</option>';
+            hospitalDatabase.forEach(h => {
+                options += `<option value="${h.id}">${h.name} (${h.city})</option>`;
+            });
+            document.getElementById('appointmentHospital').innerHTML = options;
+        }
+
+        function loadDoctorsForHospital() {
+            const hospitalId = parseInt(document.getElementById('appointmentHospital').value);
+            const doctors = doctorDatabase.filter(d => d.hospitalId === hospitalId);
+            
+            let options = '<option value="">ဆရာဝန်ရွေးချယ်ပါ</option>';
+            doctors.forEach(d => {
+                options += `<option value="${d.id}">${d.name} (${d.specialty})</option>`;
+            });
+            document.getElementById('appointmentDoctor').innerHTML = options;
+        }
+
+        function submitAppointment(e) {
+            e.preventDefault();
+            
+            const appointment = {
+                id: Date.now(),
+                patientName: document.getElementById('patientName').value,
+                patientPhone: document.getElementById('patientPhone').value,
+                hospitalId: parseInt(document.getElementById('appointmentHospital').value),
+                doctorId: parseInt(document.getElementById('appointmentDoctor').value),
+                date: document.getElementById('appointmentDate').value,
+                time: document.getElementById('appointmentTime').value,
+                specialty: document.getElementById('appointmentSpecialty').value,
+                notes: document.getElementById('appointmentNotes').value,
+                status: 'pending',
+                createdAt: new Date().toLocaleString()
+            };
+
+            state.appointments.push(appointment);
+            localStorage.setItem('appointments', JSON.stringify(state.appointments));
+
+            showAlert('✓ အခန်းဆိုင်းခြင်း အောင်မြင်ပါသည်။ လျင်လျင်ချက်ချင်းအဖြေများ ရရှိပါလိမ့်မည်', 'success');
+
+            // Reset form
+            document.querySelector('.appointment-form form').reset();
+            setTimeout(() => switchTab('myappointments'), 2000);
+        }
+
+        function renderMyAppointments() {
+            if (state.appointments.length === 0) {
+                document.getElementById('appointmentsList').innerHTML = '<p style="text-align: center; color: #999;">အခန်းများ မရှိသေးသည်</p>';
+                return;
+            }
+
+            let html = '';
+            state.appointments.forEach(apt => {
+                const hospital = hospitalDatabase.find(h => h.id === apt.hospitalId);
+                const doctor = doctorDatabase.find(d => d.id === apt.doctorId);
+                const statusClass = apt.status === 'confirmed' ? 'confirmed' : apt.status === 'pending' ? 'pending' : 'cancelled';
+
+                html += `
+                    <div class="appointment-item">
+                        <div class="appointment-details">
+                            <div class="appointment-hospital">📍 ${hospital.name}</div>
+                            <div class="appointment-doctor">👨‍⚕️ ${doctor.name}</div>
+                            <div class="appointment-time">📅 ${apt.date} | 🕐 ${apt.time}</div>
+                        </div>
+                        <div class="appointment-status ${statusClass}">${apt.status}</div>
+                    </div>
+                `;
+            });
+            document.getElementById('appointmentsList').innerHTML = html;
+        }
+
+        function switchToAppointment(hospitalId) {
+            document.getElementById('appointmentHospital').value = hospitalId;
+            loadDoctorsForHospital();
+            switchTab('appointment');
+        }
+
+        // ============== UTILITY FUNCTIONS ==============
+        function callHospital(phone) {
+            showAlert('📞 ခေါ်နေလျက်ရှိသည်...', 'info');
+            window.location.href = `tel:${phone}`;
+        }
+
+        function visitWebsite(website) {
+            showAlert('🌐 ဝက်ဘ်ဆိုက်သို့ သွားနေလျက်ရှိသည်...', 'info');
+            window.open(`https://${website}`, '_blank');
+        }
+
+        function selectHospital(hospitalId) {
+            showAlert('ဆေးရုံကို ရွေးချယ်ခြင်း...', 'info');
+        }
+
+        // ============== ALERTS ==============
+        function showAlert(message, type = 'info') {
+            const alert = document.createElement('div');
+            alert.className = `alert ${type}`;
+            alert.innerHTML = `<span style="font-size: 18px;">${
+                type === 'success' ? '✓' :
+                type === 'warning' ? '⚠️' :
+                type === 'danger' ? '🚨' :
+                'ℹ️'
+            }</span><span>${message}</span>`;
+            document.body.appendChild(alert);
+            setTimeout(() => alert.remove(), 4000);
+        }
+
+        // ============== INITIALIZATION ==============
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
+```
+
+<budget:token_budget>200000</budget:token_budget>
